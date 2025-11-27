@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patagonia Trail Tracker - Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: #0a0a0a;
+            color: #f3f3f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .phone-frame {
+            width: 390px;
+            height: 844px;
+            background: #1a1a1a;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .status-bar {
+            height: 44px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 14px;
+            color: #f3f3f0;
+        }
+
+        .app-container {
+            height: calc(100% - 44px - 80px);
+            overflow-y: auto;
+            padding: 0 20px 20px;
+        }
+
+        .header {
+            padding: 20px 0;
+        }
+
+        .greeting {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .location {
+            font-size: 14px;
+            color: #8A07BD;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .search-bar {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .search-bar input {
+            background: none;
+            border: none;
+            color: #f3f3f0;
+            flex: 1;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .search-bar input::placeholder {
+            color: #666;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            background: #2a2a2a;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab.active {
+            background: #8A07BD;
+            border-color: #8A07BD;
+        }
+
+        .tab:hover {
+            background: #3a3a3a;
+        }
+
+        .tab.active:hover {
+            background: #9818ce;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 25px 0 15px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .see-all {
+            color: #8A07BD;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 12px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .card-stats {
+            display: flex;
+            gap: 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        .impact-card {
+            background: linear-gradient(135deg, #080AEF 0%, #8A07BD 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .impact-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .impact-title {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .impact-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .impact-subtitle {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .badge-container {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .badge {
+            min-width: 100px;
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            border: 2px solid #3a3a3a;
+        }
+
+        .badge.unlocked {
+            border-color: #F56407;
+            background: linear-gradient(135deg, #2a2a2a 0%, #3a2010 100%);
+        }
+
+        .badge-icon {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .badge-name {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .badge.unlocked .badge-name {
+            color: #F56407;
+        }
+
+        .gear-item {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .gear-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            background: #3a3a3a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .gear-info {
+            flex: 1;
+        }
+
+        .gear-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .gear-stats {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .gear-progress {
+            margin-top: 8px;
+            height: 4px;
+            background: #3a3a3a;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .gear-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #F56407 0%, #8A07BD 100%);
+            border-radius: 2px;
+        }
+
+        .family-circle {
+            background: #2a2a2a;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .family-members {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .member {
+            text-align: center;
+        }
+
+        .member-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8A07BD 0%, #080AEF 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 5px;
+            border: 3px solid #3a3a3a;
+        }
+
+        .member-avatar.active {
+            border-color: #F56407;
+        }
+
+        .member-name {
+            font-size: 12px;
+        }
+
+        .member-stat {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: #1a1a1a;
+            border-top: 1px solid #2a2a2a;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px 25px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s;
+        }
+
+        .nav-item.active {
+            color: #8A07BD;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+        }
+
+        .activity-track {
+            background: linear-gradient(135deg, #F56407 0%, #8A07BD 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            color: white;
+        }
+
+        .track-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .track-stat {
+            text-align: center;
+        }
+
+        .track-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .track-label {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .start-button {
+            background: white;
+            color: #8A07BD;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 30px;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 15px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        .start-button:hover {
+            transform: scale(1.05);
+        }
+
+        .scroll-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 350px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .modal-text {
+            color: #999;
+            margin-bottom: 20px;
+        }
+
+        .modal-button {
+            background: #8A07BD;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>📶 📡 🔋</span>
+        </div>
+
+        <div class="app-container scroll-hide" id="appContainer">
+            <!-- HOME TAB -->
+            <div class="content-section active" id="homeTab">
+                <div class="header">
+                    <div class="greeting">Bonjour, Sophie!</div>
+                    <div class="location">📍 Chamonix-Mont-Blanc, FR</div>
+                </div>
+
+                <div class="search-bar">
+                    <span>🔍</span>
+                    <input type="text" placeholder="Rechercher trails ou destinations...">
+                    <span>⚙️</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="tab active">🥾 Randonnée</div>
+                    <div class="tab">🚴 VTT</div>
+                    <div class="tab">🧗 Escalade</div>
+                    <div class="tab">⛷️ Ski</div>
+                    <div class="tab">🛶 Kayak</div>
+                </div>
+
+                <div class="activity-track">
+                    <div style="font-size: 14px; opacity: 0.9;">🎯 Activité en cours</div>
+                    <div style="font-size: 20px; font-weight: bold; margin: 10px 0;">Randonnée familiale Mont Blanc</div>
+                    <div class="track-stats">
+                        <div class="track-stat">
+                            <div class="track-value">4.2km</div>
+                            <div class="track-label">DISTANCE</div>
+                        </div>
+                        <div class="track-stat">
+                            <div class="track-value">1:24</div>
+                            <div class="track-label">DURÉE</div>
+                        </div>
+                        <div class="track-stat">
+                            <div class="track-value">320m</div>
+                            <div class="track-label">DÉNIVELÉ</div>
+                        </div>
+                    </div>
+                    <button class="start-button" onclick="showModal('trackingModal')">⏸️ Pause</button>
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title">Trails recommandés</div>
+                    <div class="see-all">Voir tout</div>
+                </div>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <img class="card-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='140'%3E%3Crect fill='%23080AEF' width='200' height='140'/%3E%3Ctext x='50%25' y='50%25' font-size='40' text-anchor='middle' dy='.3em' fill='white'%3E⛰️%3C/text%3E%3C/svg%3E" alt="Trail">
+                        <div class="card-content">
+                            <div class="card-title">Lac Blanc Trail</div>
+                            <div class="card-stats">
+                                <div class="stat">⏱️ 5-6h</div>
+                                <div class="stat">📏 14km</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat">📈 Modéré</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img class="card-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='140'%3E%3Crect fill='%238A07BD' width='200' height='140'/%3E%3Ctext x='50%25' y='50%25' font-size='40' text-anchor='middle' dy='.3em' fill='white'%3E🏔️%3C/text%3E%3C/svg%3E" alt="Trail">
+                        <div class="card-content">
+                            <div class="card-title">Aiguille du Midi</div>
+                            <div class="card-stats">
+                                <div class="stat">⏱️ 8-10h</div>
+                                <div class="stat">📏 18km</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat">📈 Expert</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAMILY TAB -->
+            <div class="content-section" id="familyTab">
+                <div class="header">
+                    <div class="greeting">Family Circle</div>
+                    <div class="location">👨‍👩‍👧‍👦 Famille Dubois</div>
+                </div>
+
+                <div class="family-circle">
+                    <div style="font-weight: bold; margin-bottom: 10px;">Membres actifs</div>
+                    <div class="family-members">
+                        <div class="member">
+                            <div class="member-avatar active">👨</div>
+                            <div class="member-name">Pierre</div>
+                            <div class="member-stat">15 sorties</div>
+                        </div>
+                        <div class="member">
+                            <div class="member-avatar active">👩</div>
+                            <div class="member-name">Sophie</div>
+                            <div class="member-stat">12 sorties</div>
+                        </div>
+                        <div class="member">
+                            <div class="member-avatar">👧</div>
+                            <div class="member-name">Emma</div>
+                            <div class="member-stat">8 sorties</div>
+                        </div>
+                        <div class="member">
+                            <div class="member-avatar">👦</div>
+                            <div class="member-name">Lucas</div>
+                            <div class="member-stat">8 sorties</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="impact-card">
+                    <div class="impact-title">🏆 Challenge Famille Novembre</div>
+                    <div class="impact-value">73km</div>
+                    <div class="impact-subtitle">Objectif: 100km ensemble</div>
+                    <div style="margin-top: 15px; height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden;">
+                        <div style="width: 73%; height: 100%; background: white; border-radius: 3px;"></div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title">Aventures récentes</div>
+                    <div class="see-all">Historique</div>
+                </div>
+
+                <div class="gear-item">
+                    <div class="gear-image">🥾</div>
+                    <div class="gear-info">
+                        <div class="gear-name">Randonnée Lac d'Annecy</div>
+                        <div class="gear-stats">Il y a 3 jours • 4 participants • 12km</div>
+                        <div style="margin-top: 8px; font-size: 12px; color: #F56407;">⭐ Emma a débloqué son premier badge "Explorateur"!</div>
+                    </div>
+                </div>
+
+                <div class="gear-item">
+                    <div class="gear-image">⛰️</div>
+                    <div class="gear-info">
+                        <div class="gear-name">Première via ferrata de Lucas</div>
+                        <div class="gear-stats">Il y a 1 semaine • 3 participants • 5h</div>
+                        <div style="margin-top: 8px; font-size: 12px; color: #8A07BD;">📸 8 photos de famille</div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title">Legacy Stories</div>
+                    <div class="see-all">Plus</div>
+                </div>
+
+                <div class="impact-card" style="background: linear-gradient(135deg, #F56407 0%, #8A07BD 100%);">
+                    <div style="font-size: 32px; margin-bottom: 10px;">📖</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">Cette veste a une histoire</div>
+                    <div style="font-size: 13px; opacity: 0.9;">La Torrentshell de Pierre a été portée sur 47 randos en 8 ans. Elle a gravi 23 sommets et traversé 3 générations.</div>
+                    <button class="start-button" style="background: white; color: #F56407; margin-top: 15px;">Voir l'histoire complète</button>
+                </div>
+            </div>
+
+            <!-- IMPACT TAB -->
+            <div class="content-section" id="impactTab">
+                <div class="header">
+                    <div class="greeting">Impact & Badges</div>
+                    <div class="location">🌍 Votre contribution</div>
+                </div>
+
+                <div class="impact-card">
+                    <div class="impact-title">💨 CO₂ évité ce mois</div>
+                    <div class="impact-value">127kg</div>
+                    <div class="impact-subtitle">Équivalent à planter 6 arbres</div>
+                </div>
+
+                <div class="card-grid">
+                    <div class="impact-card" style="background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%); padding: 15px;">
+                        <div style="font-size: 24px;">⏱️</div>
+                        <div style="font-size: 20px; font-weight: bold; margin: 8px 0;">42h</div>
+                        <div style="font-size: 12px; color: #999;">Déconnexion écrans</div>
+                    </div>
+
+                    <div class="impact-card" style="background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%); padding: 15px;">
+                        <div style="font-size: 24px;">🦋</div>
+                        <div style="font-size: 20px; font-weight: bold; margin: 8px 0;">23</div>
+                        <div style="font-size: 12px; color: #999;">Espèces observées</div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title">🏅 Vos badges</div>
+                    <div class="see-all">Tous (12)</div>
+                </div>
+
+                <div class="badge-container scroll-hide">
+                    <div class="badge unlocked">
+                        <div class="badge-icon">🔧</div>
+                        <div class="badge-name">Repair Hero</div>
+                        <div style="font-size: 10px; color: #F56407; margin-top: 5px;">✓ Débloqué</div>
+                    </div>
+                    <div class="badge unlocked">
+                        <div class="badge-icon">🌲</div>
+                        <div class="badge-name">Leave No Trace</div>
+                        <div style="font-size: 10px; color: #F56407; margin-top: 5px;">✓ Débloqué</div>
+                    </div>
+                    <div class="badge">
+                        <div class="badge-icon" style="opacity: 0.3;">🏔️</div>
+                        <div class="badge-name">Summit Master</div>
+                        <div style="font-size: 10px; margin-top: 5px;">2/10 sommets</div>
+                    </div>
+                    <div class="badge unlocked">
+                        <div class="badge-icon">👨‍👩‍👧‍👦</div>
+                        <div class="badge-name">Family Explorer</div>
+                        <div style="font-size: 10px; color: #F56407; margin-top: 5px;">✓ Débloqué</div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title">🌱 Actions récentes</div>
+                </div>
+
+                <div class="gear-item">
+                    <div class="gear-image" style="background: linear-gradient(135deg, #F56407 0%, #8A07BD 100%);">🧹</div>
+                    <div class="gear-info">
+                        <div class="gear-name">Cleanup Lac Léman</div>
+                        <div class="gear-stats">Il y a 5 jours • 12kg déchets collectés</div>
+                        <div style="margin-top: 5px; font-size: 11px; color: #F56407;">+50 points impact</div>
+                    </div>
+                </div>
+
+                <div class="gear-item">
+                    <div class="gear-image" style="background: linear-gradient(135deg, #080AEF 0%, #8A07BD 100%);">📚</div>
+                    <div class="gear-info">
+                        <div class="gear-name">Atelier éco-gestes en montagne</div>
+                        <div class="gear-stats">Il y a 2 semaines • 3h formation</div>
+                        <div style="margin-top: 5px; font-size: 11px; color: #8A07BD;">Badge Leave No Trace débloqué</div>
+                    </div>
+                </div>
+
+                <div class="impact-card" style="background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="font-size: 48px;">🎯</div>
+                        <div>
+                            <div style="font-weight: bold; margin-bottom: 5px;">Prochain objectif</div>
+                            <div style="font-size: 13px; color: #999;">Participer à 3 cleanups pour débloquer "Environmental Guardian"</div>
+                            <div style="margin-top: 10px; font-size: 12px; color: #F56407;">1/3 complété</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GEAR TAB -->
+            <div class="content-section" id="gearTab">
+                <div class="header">
+                    <div class="greeting">Mon équipement</div>
+                    <div class="location">🎒 Gear Lifecycle</div>
+                </div>
+
+                <div class="impact-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div class="impact-title">Impact total évité</div>
+                            <div class="impact-value">2.4t CO₂</div>
+                            <div class="impact-subtitle">vs acheter neuf</div>
+                        </div>
+                        <div style="font-size: 64px; opacity: 0.5;">♻️</div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title">🧥 Vêtements actifs</div>
+                    <div class="see-all">+ Ajouter</div>
+                </div>
+
+                <div class="gear-item">
+                    <div class="gear-image">🧥</div>
+                    <div class="gear-info">
+                        <div class="gear-name">Torrentshell 3L Jacket</div>
+                        <div class="gear-stats">1,247km • 47 sorties • 2 réparations</div>
+                        <div class="gear-progress">
+                            <div class="gear-progress-bar" style="width: 85%;"></div>
+                        </div>
+                        <div style="margin-top: 5px; font-size: 11px; color: #999;">État: Excellent • Prochaine imperméabilisation dans 200km</div>
+                    </div>
+                </div>
+
+                <div class="gear-item">
+                    <div class="gear-image">👕</div>
+                    <div class="gear-info">
+                        <div class="gear-name">Capilene Cool Trail Shirt</div>
+                        <div class="gear-stats">892km • 34 sorties • 0 réparations</div>
+                        <div class="gear-progress">
+                            <div class="gear-progress-bar" style="width: 60%;"></div>
+                        </div>
+                        <div style="margin-top: 5px; font-size: 11px; color: #999;">État: Très bon</div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title">🥾 Équipement</div>
+                </div>
+
+                <div class="gear-item">
+                    <div class="gear-image">🎒</div>
+                    <div class="gear-info">
+                        <div class="gear-name">Refugio Daypack 30L</div>
+                        <div class="gear-stats">2,156km • 78 sorties • 1 réparation</div>
+                        <div class="gear-progress">
+                            <div class="gear-progress-bar" style="width: 95%;"></div>
+                        </div>
+                        <div style="margin-top: 5px; font-size: 11px; color: #F56407;">⚠️ Maintenance recommandée - Fermeture éclair</div>
+                    </div>
+                </div>
+
+                <div class="impact-card" style="background: linear-gradient(135deg, #F56407 0%, #8A07BD 100%);">
+                    <div style="font-size: 32px; margin-bottom: 10px;">🛠️</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">Repair Shop proche</div>
+                    <div style="font-size: 13px; opacity: 0.9; margin-bottom: 15px;">Patagonia Certified Partner à 2.3km - Disponible demain 14h</div>
+                    <button class="start-button" style="background: white; color: #F56407;">Réserver atelier réparation</button>
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title">📊 Statistiques Gear</div>
+                </div>
+
+                <div class="card-grid">
+                    <div class="impact-card" style="background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%); padding: 15px;">
+                        <div style="font-size: 24px;">🔧</div>
+                        <div style="font-size: 20px; font-weight: bold; margin: 8px 0;">12</div>
+                        <div style="font-size: 12px; color: #999;">Réparations total</div>
+                    </div>
+
+                    <div class="impact-card" style="background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%); padding: 15px;">
+                        <div style="font-size: 24px;">⏳</div>
+                        <div style="font-size: 20px; font-weight: bold; margin: 8px 0;">8.2 ans</div>
+                        <div style="font-size: 12px; color: #999;">Âge moyen produits</div>
+                    </div>
+                </div>
+
+                <div class="gear-item" style="background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);">
+                    <div style="font-size: 40px;">♻️</div>
+                    <div class="gear-info">
+                        <div class="gear-name">Worn Wear Marketplace</div>
+                        <div style="font-size: 13px; color: #999; margin-top: 5px;">Vendez votre équipement avec historique traçable</div>
+                        <button class="start-button" style="background: #8A07BD; color: white; margin-top: 10px; padding: 10px;">Explorer le marketplace</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home')">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Home</div>
+            </div>
+            <div class="nav-item" onclick="switchTab('family')">
+                <div class="nav-icon">👨‍👩‍👧‍👦</div>
+                <div class="nav-label">Family</div>
+            </div>
+            <div class="nav-item" onclick="switchTab('impact')">
+                <div class="nav-icon">🌍</div>
+                <div class="nav-label">Impact</div>
+            </div>
+            <div class="nav-item" onclick="switchTab('gear')">
+                <div class="nav-icon">🎒</div>
+                <div class="nav-label">Gear</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">👤</div>
+                <div class="nav-label">Profil</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="trackingModal">
+        <div class="modal-content">
+            <div class="modal-icon">🎯</div>
+            <div class="modal-title">Activité en pause</div>
+            <div class="modal-text">Votre randonnée familiale est en pause. N'oubliez pas de la reprendre!</div>
+            <button class="modal-button" onclick="closeModal('trackingModal')">Reprendre</button>
+            <button class="modal-button" style="background: #2a2a2a;" onclick="closeModal('trackingModal')">Terminer</button>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            // Hide all content sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(tab + 'Tab').classList.add('active');
+
+            // Update nav active state
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // Scroll to top
+            document.getElementById('appContainer').scrollTop = 0;
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Auto-update activity stats (simulation)
+        setInterval(() => {
+            const distanceEl = document.querySelector('.track-value');
+            if (distanceEl && distanceEl.textContent.includes('km')) {
+                let current = parseFloat(distanceEl.textContent);
+                distanceEl.textContent = (current + 0.1).toFixed(1) + 'km';
+            }
+        }, 10000);
+    </script>
+</body>
+</html>
